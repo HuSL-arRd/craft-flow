@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "id": "bara-ia-editorial-pack",
+  "name": "BARA IA Editorial Studio",
+  "zhName": "BARA IA 电影感分层工作流",
+  "badge": "BARA",
+  "category": "effects",
+  "author": "HuSL-arRd (BARA IA)",
+  "version": "1.0.0",
+  "description": "Extrait 3 calques RGBA haute precision d'un visuel BARA IA, harmonise l'eclairage film 35mm avec NB3 Polish et genere en option un clip 2.5D parallaxe 30fps.",
+  "enDescription": "Extract 3 pixel-aligned RGBA layers from any BARA IA visual, apply 35mm film lighting Polish, and optionally render a 30fps 2.5D parallax MP4 clip.",
+  "runtime": "declarative",
+  "projectScope": "new",
+  "inputs": [
+    {
+      "id": "imagePath",
+      "label": "Image source (Lookbook, Architecture, Cuisine ou Diorama)",
+      "enLabel": "Source image path",
+      "type": "image",
+      "required": true,
+      "placeholder": "Importer une image generee par Antigravity ou Google Flow"
+    },
+    {
+      "id": "universeMood",
+      "label": "Direction lumineuse BARA IA",
+      "enLabel": "BARA IA lighting preset",
+      "type": "select",
+      "default": "warm late-afternoon terracotta sunlight with delicate Portra 400 film grain and grounded contact shadows",
+      "options": [
+        {
+          "value": "warm late-afternoon terracotta sunlight with delicate Portra 400 film grain and grounded contact shadows",
+          "label": "Atelier Soleil & Soie (Or doux Portra 400)"
+        },
+        {
+          "value": "twilight cobalt and warm amber lantern glow with Kodak Vision3 500T atmospheric depth",
+          "label": "Sahel Vivant 3D (Crepuscule Ambre & Cobalt)"
+        },
+        {
+          "value": "warm 3200K tungsten practicals contrasting crisp cool stainless steel daylight reflections",
+          "label": "HACCP+ Gastronomie (Inox & Tungstene 3200K)"
+        },
+        {
+          "value": "warm brass architect lamp glow meeting blue-hour Parisian dawn skylight across oak and glass",
+          "label": "BARA IA Studio Nocturne (Chaud/Froid Paris)"
+        }
+      ]
+    },
+    {
+      "id": "renderParallax",
+      "label": "Exporter un clip video 2.5D parallaxe 30fps (local FFmpeg, 0 credit)",
+      "enLabel": "Render local 30fps 2.5D parallax MP4",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "id": "motion",
+      "label": "Mouvement camera 2.5D",
+      "enLabel": "2.5D camera motion",
+      "type": "select",
+      "default": "dolly-in",
+      "options": [
+        { "value": "dolly-in", "label": "Lent travelling avant (Dolly In)" },
+        { "value": "float-breathe", "label": "Respiration douce (Float Breathe)" },
+        { "value": "orbit", "label": "Orbite legere (Orbit)" }
+      ]
+    },
+    {
+      "id": "durationSec",
+      "label": "Duree du clip (secondes)",
+      "enLabel": "Clip duration (seconds)",
+      "type": "number",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "default": 5
+    }
+  ],
+  "steps": [
+    {
+      "id": "extract_scene",
+      "action": "nb3.extract",
+      "args": {
+        "imagePath": "{{inputs.imagePath}}",
+        "layerCount": 3,
+        "imageSize": "2K",
+        "title": "BARA IA · Studio 3D",
+        "prompt": "Separate foreground subject, architectural midground, and background sky or atelier wall into 3 clean pixel-aligned RGBA layers preserving natural 35mm film grain and edge fidelity."
+      }
+    },
+    {
+      "id": "polish_lighting",
+      "action": "nb3.polish",
+      "args": {
+        "imageSize": "2K",
+        "prompt": "Harmonize lighting across all layers in {{inputs.universeMood}} while keeping subject textures and facial or material details tack-sharp."
+      }
+    },
+    {
+      "id": "parallax_video",
+      "action": "compositor.parallax",
+      "when": "{{inputs.renderParallax}}",
+      "args": {
+        "motion": "{{inputs.motion}}",
+        "durationSec": "{{inputs.durationSec}}",
+        "fps": 30,
+        "intensity": 0.95
+      }
+    }
+  ],
+  "nextModule": "parallax"
+}
